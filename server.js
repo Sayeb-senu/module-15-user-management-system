@@ -19,6 +19,11 @@ if (process.env.NODE_ENV !== "test") app.use(morgan("dev"));
 app.get("/", (_req, res) => {
   res.json({ success: true, message: "User Management API is running" });
 });
+
+// Required assignment endpoints: /api/register, /api/login, /api/profile, /api/users
+app.use("/api", userRoutes);
+
+// Extended user-management endpoints from the original project
 app.use("/api/users", userRoutes);
 app.use("/uploads", express.static("uploads"));
 
