@@ -8,13 +8,22 @@ const upload = require("../middleware/uploadMiddleware");
 const router = express.Router();
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: "draft-7", legacyHeaders: false });
 
+// Assignment endpoints (mounted at /api)
+router.post("/register", userController.createUser);
+router.post("/login", loginLimiter, userController.loginUser);
+router.get("/profile", protect, userController.readUser);
+router.get("/users", userController.getAllUsers);
+router.get("/users/:id", userController.getUserById);
+router.put("/users/:id", userController.updateUserById);
+router.delete("/users/:id", userController.deleteUserById);
+
+// Original extended user-management endpoints (mounted at /api/users)
 router.post("/create-user", userController.createUser);
 router.get("/read-user", protect, userController.readUser);
 router.put("/update-user", protect, userController.updateUser);
 router.delete("/delete-user", protect, userController.deleteUser);
 router.get("/all-users", protect, adminOnly, userController.getAllUsers);
 router.get("/user/:id", protect, userController.getUserById);
-router.post("/login", loginLimiter, userController.loginUser);
 router.post("/logout", protect, userController.logoutUser);
 router.put("/change-password", protect, userController.changePassword);
 router.put("/update-profile", protect, userController.updateProfile);
