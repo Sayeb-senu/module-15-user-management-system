@@ -250,3 +250,36 @@ exports.deleteAccount = async (req, res, next) => {
     return send(res, 200, "Account deleted successfully");
   } catch (error) { next(error); }
 };
+
+
+// Assignment CRUD: update a user's name by MongoDB document ID.
+exports.updateUserById = async (req, res, next) => {
+  try {
+    const { name } = req.body;
+    if (typeof name !== "string" || !name.trim()) {
+      return send(res, 400, "A non-empty name is required");
+    }
+    const user = await User.findByIdAndUpdate(
+      req.params.id,
+      { name: name.trim() },
+      { new: true, runValidators: true }
+    ).select(safeUserFields);
+    if (!user) return send(res, 404, "User not found");
+    return send(res, 200, "User name updated successfully", user);
+  } catch (error) {
+    if (error.name === "CastError") return send(res, 400, "Invalid user ID");
+    next(error);
+  }
+};
+
+// Assignment CRUD: delete a user by MongoDB document ID.
+exports.deleteUserById = async (req, res, next) => {
+  try {
+    const user = await User.findByIdAndDelete(req.params.id);
+    if (!user) return send(res, 404, "User not found");
+    return send(res, 200, "User deleted successfully");
+  } catch (error) {
+    if (error.name === "CastError") return send(res, 400, "Invalid user ID");
+    next(error);
+  }
+};
